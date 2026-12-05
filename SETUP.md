@@ -18,7 +18,7 @@ Reception: **Sunday, 20 December 2026, 4:00 PM – 8:00 PM IST**, Tamarind by Co
 | `gate-bg.jpg` | Opening cover still, taken from the dancing clip |
 | `red-bg.jpg` | Red silk texture for the invitation band |
 | `childhood-memory.webp` | Childhood photograph for the closing "From little memories" section |
-| `song.mp3` | Background music (starts only after "Open invitation" is tapped) |
+| `song.mp3` | Background music: piano instrumental (starts only after "Open invitation" is tapped; loops) |
 | `og-image.jpg` | 1200×630 preview image for WhatsApp / social links (uses the final video frame) |
 
 ## 1. Connect RSVPs to Google Sheets
@@ -115,4 +115,4 @@ Red and white: royal red `#A3122B`, deep red `#6E0B1E` / `#500B19`, soft white `
 - [ ] Countdown is running (it stops at zero at 4:00 PM IST on 20 Dec 2026)
 - [ ] Get directions opens the correct venue (swap in the exact Google Maps link when available)
 - [ ] Add to calendar shows 20 Dec 2026, 4:00–8:00 PM
-- [ ] Music: `song.mp3` is the track carried over from the reference site; replace it with the couple's choice if preferred (keep the same file name, ~128 kbps MP3 keeps it light)
+- [ ] Music: `song.mp3` is the piano instrumental supplied for this site. To change it, replace the file and keep the same name (~128 kbps MP3 keeps it light)
