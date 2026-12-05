@@ -1,4 +1,4 @@
-# Muhammed Rashid & Sidrathul Munthatha – Wedding Reception Invitation Website
+# Muhammed Rashid & Sidrathul Munthaha – Wedding Reception Invitation Website
 
 A static site: no build step, no server code. Upload the folder to any static host (Vercel, Netlify, GitHub Pages).
 
@@ -19,7 +19,7 @@ Reception: **Sunday, 20 December 2026, 4:00 PM – 8:00 PM IST**, Tamarind by Co
 | `gate-bg.jpg` | Opening cover still, taken from the dancing clip |
 | `red-bg.jpg` | Red silk texture for the invitation band |
 | `childhood-memory.webp` | Childhood photograph for the closing "From little memories" section |
-| `song.mp3` | Background music: background track "The Smile of an Angel" (starts only after "Open invitation" is tapped; loops) |
+| `song.mp3` | Background music: background track (starts only after "Open invitation" is tapped; loops) |
 | `og-image.jpg` | 1200×630 preview image for WhatsApp / social links (uses the final video frame) |
 
 ## 1. Connect RSVPs to Google Sheets
@@ -38,7 +38,7 @@ Until this is done the RSVP form shows **"RSVP is not connected yet"** and saves
    ```js
    SHEETS_URL: "https://script.google.com/macros/s/XXXXXXXX/exec",
    ```
-7. Test: open the Web app URL in a browser. It should say **"Muhammed Rashid & Sidrathul Munthatha RSVP endpoint is working"**, and a tab named **RSVP** with the header row appears in your Sheet.
+7. Test: open the Web app URL in a browser. It should say **"Muhammed Rashid & Sidrathul Munthaha RSVP endpoint is working"**, and a tab named **RSVP** with the header row appears in your Sheet.
 8. Submit a test RSVP on the live site and confirm a new row appears:
 
    | Submitted at (IST) | Guest Name | Attendance | Number of Guests |
@@ -99,7 +99,7 @@ Until Firebase is connected, the form says **"Wishes are not connected yet"** an
 ## 3. Venue, maps and calendar
 
 - **Get directions** currently opens a Google Maps *search* for "Tamarind by Coir Retreat, Vettom, Tirur, Malappuram, Kerala". When the exact venue link is available, put it in `MAPS_URL` in `config.js`.
-- **Add to calendar** opens Google Calendar pre-filled with *Wedding Reception of Muhammed Rashid & Sidrathul Munthatha*, 20 Dec 2026, 4:00–8:00 PM IST, and the venue. A second link downloads an `.ics` file for Apple Calendar / Outlook (with a reminder one day before).
+- **Add to calendar** opens Google Calendar pre-filled with *Wedding Reception of Muhammed Rashid & Sidrathul Munthaha*, 20 Dec 2026, 4:00–8:00 PM IST, and the venue. A second link downloads an `.ics` file for Apple Calendar / Outlook (with a reminder one day before).
 - Event times, venue name and address are all read from `config.js` (`EVENT_START`, `EVENT_END`, `VENUE_NAME`, `VENUE_ADDRESS`).
 - The countdown targets `2026-12-20T16:00:00+05:30` and stops at zero.
 
@@ -138,4 +138,4 @@ Red and white: royal red `#A3122B`, deep red `#6E0B1E` / `#500B19`, soft white `
 - [ ] Countdown is running (it stops at zero at 4:00 PM IST on 20 Dec 2026)
 - [ ] Get directions opens the correct venue (swap in the exact Google Maps link when available)
 - [ ] Add to calendar shows 20 Dec 2026, 4:00–8:00 PM
-- [ ] Music: `song.mp3` is the "The Smile of an Angel" track supplied for this site. To change it, replace the file and keep the same name (~128 kbps MP3 keeps it light)
+- [ ] Music: `song.mp3` is the track supplied for this site. To change it, replace the file and keep the same name (~128 kbps MP3 keeps it light)

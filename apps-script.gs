@@ -1,5 +1,5 @@
 /**
- * Google Apps Script for the Muhammed Rashid & Sidrathul Munthatha RSVP sheet.
+ * Google Apps Script for the Muhammed Rashid & Sidrathul Munthaha RSVP sheet.
  *
  * Each RSVP from the website adds one row to the "RSVP" tab:
  *   Submitted at (IST) | Guest Name | Attendance | Number of Guests
@@ -96,7 +96,7 @@ function json_(obj) {
 // It also creates the RSVP and Summary tabs if they do not exist yet.
 function doGet() {
   getSheet_();
-  return ContentService.createTextOutput("Muhammed Rashid & Sidrathul Munthatha RSVP endpoint is working");
+  return ContentService.createTextOutput("Muhammed Rashid & Sidrathul Munthaha RSVP endpoint is working");
 }
 
 function doPost(e) {

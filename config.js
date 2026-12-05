@@ -1,5 +1,5 @@
 /*
- * Site configuration for the Muhammed Rashid & Sidrathul Munthatha reception invitation.
+ * Site configuration for the Muhammed Rashid & Sidrathul Munthaha reception invitation.
  * Edit the values here; you should not need to touch index.html.
  * See SETUP.md for how to get the Google Sheets Web App URL.
  */
@@ -29,5 +29,5 @@ window.SITE_CONFIG = {
   // Reception start and end, Indian Standard Time (used by the countdown and Add to Calendar)
   EVENT_START: "2026-12-20T16:00:00+05:30",
   EVENT_END: "2026-12-20T20:00:00+05:30",
-  EVENT_TITLE: "Wedding Reception of Muhammed Rashid & Sidrathul Munthatha"
+  EVENT_TITLE: "Wedding Reception of Muhammed Rashid & Sidrathul Munthaha"
 };
