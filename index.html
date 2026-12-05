@@ -234,7 +234,24 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
 
 /* ---------- wishes ---------- */
 .wishes{padding:84px 0 96px;background:linear-gradient(180deg,var(--mist),var(--cloud))}
-.wa-ico{width:18px!important;height:18px!important;fill:currentColor!important;stroke:none!important}
+.counter{display:block;text-align:right;margin-top:4px;font-family:var(--label);font-size:8.5px;letter-spacing:.18em;color:var(--soft)}
+.wall{max-width:560px;margin:56px auto 0;text-align:center}
+.wall .ornament{margin-bottom:12px}
+.wall h3{font-weight:300;font-size:clamp(26px,5vw,34px);letter-spacing:.04em;color:var(--ink);line-height:1.25}
+.wall h3 em{color:var(--red)}
+.wall .wcount{margin-top:6px;font-family:var(--label);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);min-height:1.4em}
+.wlist{display:grid;gap:14px;margin-top:26px;text-align:left}
+.wish{background:#fff;border:1px solid rgba(197,160,100,.3);border-left:3px solid var(--gold-soft);border-radius:10px;padding:18px 20px;box-shadow:0 10px 26px rgba(110,11,30,.08);animation:wishin .7s ease both}
+@keyframes wishin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wish p{font-style:italic;font-size:18.5px;line-height:1.6;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+.wish footer{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;flex-wrap:wrap}
+.wish b{font-family:var(--label);font-weight:600;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);overflow-wrap:anywhere}
+.wish time{font-family:var(--label);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.wskel{height:92px;border-radius:10px;background:linear-gradient(90deg,#fff 0,#fbeeea 50%,#fff 100%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;border:1px solid rgba(197,160,100,.2)}
+@keyframes shimmer{to{background-position:-200% 0}}
+.wnote{margin-top:22px;font-style:italic;font-size:17px;color:var(--soft)}
+.wall .cta{margin-top:24px}
+@media (prefers-reduced-motion:reduce){.wish,.wskel{animation:none}}
 
 /* ---------- childhood memories ---------- */
 .memory{position:relative;isolation:isolate;overflow:hidden;color:var(--ivory);text-align:center;display:flex;align-items:flex-end;
@@ -470,17 +487,25 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
   <div class="wrap">
     <div class="reveal">
       <p class="eyebrow" style="text-align:center">Your wishes</p>
-      <h2>Send your<br><em>heartfelt wishes</em></h2>
-      <p class="sub">Your message opens in WhatsApp, ready for you to send to the family.</p>
+      <h2>Leave your<br><em>heartfelt wishes</em></h2>
+      <p class="sub">Write a message for the couple. It will appear below for everyone to read.</p>
     </div>
     <form id="wish-form" class="reveal" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><label for="w-name">Your name</label><input type="text" id="w-name" autocomplete="name" maxlength="60" placeholder="Full name" required></div>
-      <div><label for="w-text">Your wishes</label><textarea id="w-text" maxlength="600" placeholder="Write your wishes for the couple" required></textarea></div>
+      <div><label for="w-text">Your wishes</label><textarea id="w-text" maxlength="600" placeholder="Write your wishes for the couple" required></textarea><span class="counter" id="w-count" aria-hidden="true">0 / 600</span></div>
       <p class="status" id="w-status" role="status" aria-live="polite"></p>
-      <button class="cta" id="w-btn" type="submit" style="margin-top:0">
-        <svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.3z"/></svg>
-        Send your wish</button>
+      <button class="cta" id="w-btn" type="submit" style="margin-top:0"><span class="spin" aria-hidden="true"></span><span class="lbl-t">Send your wish</span></button>
     </form>
+
+    <div class="wall reveal" id="wall">
+      <svg class="ornament" viewBox="0 0 150 22" aria-hidden="true"><path d="M2 11h46M102 11h46"/><path d="M48 11c7 0 9-7 17-7M102 11c-7 0-9-7-17-7M48 11c7 0 9 7 17 7M102 11c-7 0-9 7-17 7"/><path d="M75 3c4 3 4 13 0 16-4-3-4-13 0-16zM67 11c3-4 13-4 16 0-3 4-13 4-16 0z"/><circle class="dot" cx="75" cy="11" r="1.6"/></svg>
+      <h3>Wishes from <em>our loved ones</em></h3>
+      <p class="wcount" id="w-total"></p>
+      <div class="wlist" id="w-list" aria-live="polite"></div>
+      <p class="wnote" id="w-note" hidden></p>
+      <button class="cta ghost" id="w-more" type="button" hidden>Show more wishes</button>
+    </div>
   </div>
 </section>
 
@@ -524,7 +549,6 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
   var VENUE = CFG.VENUE_NAME || "Tamarind by Coir Retreat";
   var ADDR = CFG.VENUE_ADDRESS || "";
   var MAPS = CFG.MAPS_URL || "https://www.google.com/maps/search/?api=1&query=Tamarind+by+Coir+Retreat+Vettom+Tirur+Malappuram+Kerala";
-  var WA = String(CFG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
   var PLACE = ADDR ? VENUE + ", " + ADDR : VENUE;
 
   Array.prototype.forEach.call(document.querySelectorAll(".v-name"), function(el){ el.textContent = VENUE; });
@@ -718,27 +742,123 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
     });
   });
 
-  /* ---------- Wishes -> WhatsApp ---------- */
-  var wf = $("wish-form"), ws = $("w-status"), lastOpen = 0;
-  ["w-name", "w-text"].forEach(function(id){ $(id).addEventListener("input", function(){ this.removeAttribute("aria-invalid"); status(ws); }); });
+  /* ---------- Wishes: saved to Firebase Firestore (REST) and shown on the page ---------- */
+  var FB_KEY = String(CFG.FIREBASE_API_KEY || "").trim(), FB_PID = String(CFG.FIREBASE_PROJECT_ID || "").trim(), FB_COL = String(CFG.WISHES_COLLECTION || "wishes").trim();
+  var fbReady = FB_KEY.length > 10 && FB_PID.length > 2;
+  var FB_ROOT = "projects/" + FB_PID + "/databases/(default)/documents";
+  var FB_URL = "https://firestore.googleapis.com/v1/" + FB_ROOT;
+  var wf = $("wish-form"), ws = $("w-status"), wb = $("w-btn"), wList = $("w-list"), wNote = $("w-note"), wMore = $("w-more"), wTotal = $("w-total");
+  var wishes = [], shown = 0, PAGE = 6, wSending = false, wLoaded = false;
+  var fmt = (window.Intl && Intl.DateTimeFormat) ? new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}) : null;
+
+  function wishCard(w){
+    var card = document.createElement("article"); card.className = "wish";
+    var p = document.createElement("p"); p.textContent = w.message;          // textContent: guest text can never run as HTML
+    var f = document.createElement("footer");
+    var n = document.createElement("b"); n.textContent = w.name;
+    f.appendChild(n);
+    if(w.date && !isNaN(w.date.getTime()) && fmt){ var t = document.createElement("time"); t.dateTime = w.date.toISOString(); t.textContent = fmt.format(w.date); f.appendChild(t); }
+    card.appendChild(p); card.appendChild(f);
+    return card;
+  }
+  function renderWishes(){
+    wList.replaceChildren();
+    wishes.slice(0, shown).forEach(function(w){ wList.appendChild(wishCard(w)); });
+    wMore.hidden = shown >= wishes.length;
+    wTotal.textContent = wishes.length ? wishes.length + (wishes.length === 1 ? " wish" : " wishes") : "";
+    if(wLoaded && !wishes.length){ wNote.hidden = false; wNote.textContent = "Be the first to leave a wish for the couple."; }
+    else if(wishes.length){ wNote.hidden = true; }
+  }
+  function showSkeleton(){
+    wList.replaceChildren();
+    for(var k = 0; k < 2; k++){ var d = document.createElement("div"); d.className = "wskel"; wList.appendChild(d); }
+  }
+  wMore.addEventListener("click", function(){ shown = Math.min(wishes.length, shown + PAGE); renderWishes(); });
+
+  function fieldStr(f, k){ return f && f[k] && typeof f[k].stringValue === "string" ? f[k].stringValue : ""; }
+  function loadWishes(){
+    if(!fbReady){ wNote.hidden = false; wNote.textContent = "Wishes are not connected yet. Guest wishes will appear here once the family connects Firebase."; return; }
+    showSkeleton();
+    fetch(FB_URL + ":runQuery?key=" + encodeURIComponent(FB_KEY), {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({structuredQuery: {from: [{collectionId: FB_COL}], orderBy: [{field: {fieldPath: "createdAt"}, direction: "DESCENDING"}], limit: 100}})
+    })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(rows){
+      wishes = (Array.isArray(rows) ? rows : []).filter(function(r){ return r && r.document && r.document.fields; }).map(function(r){
+        var f = r.document.fields, ts = f.createdAt && f.createdAt.timestampValue;
+        return {name: fieldStr(f, "name"), message: fieldStr(f, "message"), date: ts ? new Date(ts) : null};
+      }).filter(function(w){ return w.name && w.message; });
+      wLoaded = true; shown = Math.min(PAGE, wishes.length); wNote.hidden = true; renderWishes();
+    })
+    .catch(function(){
+      wList.replaceChildren(); wNote.hidden = false;
+      wNote.textContent = "We could not load the wishes just now. Please refresh the page in a moment.";
+    });
+  }
+
+  function newDocId(){
+    var chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", out = "", a = new Uint8Array(20);
+    if(window.crypto && crypto.getRandomValues){ crypto.getRandomValues(a); } else { for(var q = 0; q < 20; q++) a[q] = Math.floor(Math.random() * 256); }
+    for(var q2 = 0; q2 < 20; q2++) out += chars[a[q2] % chars.length];
+    return out;
+  }
+  function wSetBusy(on){
+    wSending = on; wb.disabled = on; wb.classList.toggle("busy", on);
+    wb.setAttribute("aria-busy", on ? "true" : "false");
+    wb.querySelector(".lbl-t").textContent = on ? "Sending\u2026" : "Send your wish";
+  }
+  var wText = $("w-text"), wCount = $("w-count");
+  function updCount(){ wCount.textContent = wText.value.length + " / 600"; }
+  wText.addEventListener("input", function(){ this.removeAttribute("aria-invalid"); status(ws); updCount(); });
+  $("w-name").addEventListener("input", function(){ this.removeAttribute("aria-invalid"); status(ws); });
+
   wf.addEventListener("submit", function(e){
     e.preventDefault();
-    var name = $("w-name").value.trim().replace(/\s+/g, " "), text = $("w-text").value.trim();
+    if(wSending) return;                                  // blocks repeated taps while a request is in flight
+    if(wf.website.value) return;                          // bot trap
+    var name = $("w-name").value.trim().replace(/\s+/g, " "), text = wText.value.trim();
     if(name.length < 2){ $("w-name").setAttribute("aria-invalid", "true"); status(ws, "err", "Please enter your name."); $("w-name").focus(); return; }
-    if(text.length < 2){ $("w-text").setAttribute("aria-invalid", "true"); status(ws, "err", "Please write your wishes for the couple."); $("w-text").focus(); return; }
-    if(WA.length < 8){
-      status(ws, "err", "Wishes are not connected yet, so your message was not sent. Please try again later or contact the family directly.");
+    if(text.length < 2){ wText.setAttribute("aria-invalid", "true"); status(ws, "err", "Please write your wishes for the couple."); wText.focus(); return; }
+    if(!fbReady){
+      status(ws, "err", "Wishes are not connected yet, so your message was not saved. Please try again later or contact the family directly.");
       return;
     }
-    if(Date.now() - lastOpen < 2500) return;             // ignore accidental double taps
-    lastOpen = Date.now();
+    try { var last = Number(localStorage.getItem("wishSentAt") || 0); if(Date.now() - last < 30000){ status(ws, "info", "Your wish was just sent. Please wait a moment before sending another."); return; } } catch(_){}
 
-    var msg = "Reception Wishes for Muhammed Rashid & Sidrathul Munthatha\n\nName: " + name + "\n\nMessage: " + text;
-    var url = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
-    var w = window.open(url, "_blank");
-    if(w){ try { w.opener = null; } catch(_){} } else { window.location.href = url; }
-    status(ws, "info", "WhatsApp is opening with your message. Please tap Send in WhatsApp to deliver your wishes. If it did not open,", {href: url, text: "open WhatsApp here."});
+    name = name.slice(0, 60); text = text.slice(0, 600);
+    wSetBusy(true); status(ws, "info", "Sending your wish\u2026");
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 20000);
+
+    // A commit lets the server stamp the time itself (the security rules check it), so a guest cannot fake the date.
+    fetch(FB_URL + ":commit?key=" + encodeURIComponent(FB_KEY), {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({writes: [{
+        update: {name: FB_ROOT + "/" + FB_COL + "/" + newDocId(), fields: {name: {stringValue: name}, message: {stringValue: text}}},
+        updateTransforms: [{fieldPath: "createdAt", setToServerValue: "REQUEST_TIME"}],
+        currentDocument: {exists: false}
+      }]}),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(){
+      clearTimeout(to); wSetBusy(false);
+      try { localStorage.setItem("wishSentAt", String(Date.now())); } catch(_){}
+      wishes.unshift({name: name, message: text, date: new Date()});
+      wLoaded = true; shown = Math.min(wishes.length, Math.max(shown, PAGE)); wNote.hidden = true; renderWishes();
+      $("w-name").value = ""; wText.value = ""; updCount();
+      status(ws, "info", "Thank you, " + name + ". Your wish has been added below.");
+      var wall = $("wall"); if(wall && wall.scrollIntoView) wall.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});
+    })
+    .catch(function(err){
+      clearTimeout(to); wSetBusy(false);
+      status(ws, "err", err && err.name === "AbortError"
+        ? "This is taking too long. Your wish may not have been saved. Please check your connection and try again."
+        : "Sorry, your wish could not be saved. Please check your connection and try again.");
+    });
   });
+  loadWishes();
 
   /* ---------- floating petals (ivory + muted red) ---------- */
   if(reduce) return;

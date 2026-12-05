@@ -9,16 +9,17 @@ Reception: **Sunday, 20 December 2026, 4:00 PM – 8:00 PM IST**, Tamarind by Co
 | File | Purpose |
 |---|---|
 | `index.html` | The whole website (markup, styles, scripts) |
-| `config.js` | **All editable settings**: Google Sheets URL, WhatsApp number, site URL, venue, event times |
+| `config.js` | **All editable settings**: Google Sheets URL, Firebase keys, site URL, venue, event times |
 | `set-url.mjs` | Optional helper: writes your final site URL into the SEO / WhatsApp preview tags |
-| `apps-script.gs` | Google Apps Script that writes RSVPs into your Google Sheet |
+| `apps-script.gs` | Google Apps Script that writes RSVPs into your Google Sheet and counts the people |
+| `firestore.rules` | Security rules for the Firebase wishes database (paste into the Firebase console) |
 | `hero-clouds.mp4` | Hero video (embrace clip + dancing clip, joined with a short dissolve, no audio) |
 | `hero-poster.jpg` | The **exact final frame** of the video; held on screen after playback ends |
 | `hero-first.jpg` | First frame of the video (shown before playback starts) |
 | `gate-bg.jpg` | Opening cover still, taken from the dancing clip |
 | `red-bg.jpg` | Red silk texture for the invitation band |
 | `childhood-memory.webp` | Childhood photograph for the closing "From little memories" section |
-| `song.mp3` | Background music: piano instrumental (starts only after "Open invitation" is tapped; loops) |
+| `song.mp3` | Background music: background track "The Smile of an Angel" (starts only after "Open invitation" is tapped; loops) |
 | `og-image.jpg` | 1200×630 preview image for WhatsApp / social links (uses the final video frame) |
 
 ## 1. Connect RSVPs to Google Sheets
@@ -46,6 +47,14 @@ Until this is done the RSVP form shows **"RSVP is not connected yet"** and saves
 
    Delete the test row afterwards.
 
+### Counting your guests
+Opening the Web app URL (step 7) also creates the counting tools. They update by themselves with every new reply:
+
+- **Top of the RSVP tab, cell G1:** *Total people attending* (the sum of the guest counts of everyone who said yes).
+- **"Summary" tab:** total people attending, attending parties, replies saying no, total replies, and average party size.
+- A guest who replies twice is **highlighted pink** in the Guest Name column. Delete the older row so they are counted once. (The site never overwrites a reply, so two different guests who share a name are never lost.)
+- People who decline are stored with 0 guests, so they never add to the head-count.
+
 **If you edit the script later**, go to **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The URL stays the same. (Creating a *new* deployment gives a new URL, which you would then need to paste into `config.js` again.)
 
 ### How the form behaves
@@ -56,23 +65,36 @@ Until this is done the RSVP form shows **"RSVP is not connected yet"** and saves
 - Names starting with `= + - @` are stored as plain text (protects the Sheet from formula injection).
 - No credentials or keys are in the website: the Web App URL is a public endpoint that can only append rows.
 
-## 2. Wishes via WhatsApp
+## 2. Wishes with Firebase (shown on the website)
 
-Set `WHATSAPP_NUMBER` in `config.js` (country code + number, digits only, e.g. `"919XXXXXXXXX"`).
+Guests write a wish in the form; it is saved to **Firebase Firestore** and appears straight away in the **"Wishes from our loved ones"** wall under the form. Everyone who visits the site can read the wishes (latest first, six at a time with a "Show more" button).
 
-Until a number is set, the wishes form shows **"Wishes are not connected yet"** and does not open WhatsApp.
+Until Firebase is connected, the form says **"Wishes are not connected yet"** and saves nothing, and the wall shows a short notice instead of wishes.
 
-Once set, submitting the form opens WhatsApp addressed to that number with this message pre-filled:
+### Set up Firebase (about 10 minutes, free plan is enough)
 
-```
-Reception Wishes for Muhammed Rashid & Sidrathul Munthatha
+1. Go to <https://console.firebase.google.com> and click **Create a project** (name it, for example, `rashid-sidrathul`). Google Analytics can be turned off.
+2. In the project, click the **web icon `</>`** ("Add app"), give it a nickname, and **skip** Firebase Hosting. You will see a `firebaseConfig` block. Copy these two values:
+   - `apiKey` (starts with `AIza...`)
+   - `projectId`
+3. In the left menu choose **Build → Firestore Database → Create database**.
+   - Edition: Standard. Location: `asia-south1 (Mumbai)` is closest to Kerala.
+   - Choose **Start in production mode** (the next step sets the real rules).
+4. Open the **Rules** tab, delete what is there, paste the full contents of `firestore.rules` from this folder, and click **Publish**.
+5. Paste the two values into `config.js`:
+   ```js
+   FIREBASE_API_KEY: "AIza...",
+   FIREBASE_PROJECT_ID: "your-project-id",
+   ```
+6. Re-deploy the site, send a test wish, and confirm it appears on the page and as a document in **Firestore Database → Data → wishes**. Delete the test wish from the console afterwards.
 
-Name: [Guest Name]
-
-Message: [Guest's Wishes]
-```
-
-The guest still has to tap **Send** in WhatsApp; the site says so and does not claim the message was delivered.
+### Good to know
+- **The API key is meant to be public.** It only identifies your project; what visitors can do is decided by `firestore.rules`: anyone can read wishes and add a new one (name 2–60 characters, message 2–600 characters, server-stamped time), and **nobody can edit or delete from the website**.
+- **Moderation:** to remove a wish, open **Firestore Database → Data → wishes**, select the document and delete it. It disappears from the website on the next page load.
+- **Extra protection (recommended):** in <https://console.cloud.google.com> open **APIs & Services → Credentials**, click the key named *Browser key* / *API key* for this project, choose **Websites** under *Application restrictions*, and add `https://rashid-sidrathul.vercel.app/*`. Under *API restrictions* choose **Cloud Firestore API**. Add `http://localhost/*` too if you want to test locally.
+- **Free plan:** Firestore's free quota (about 50,000 reads and 20,000 writes per day) is far more than a wedding site needs.
+- The wall shows the latest 100 wishes. Guests can send one wish every 30 seconds from the same browser; messages are shown as plain text, so nothing a guest types can run as code.
+- No Firebase SDK is loaded, so the page stays light. The site talks to Firestore's standard web (REST) interface.
 
 ## 3. Venue, maps and calendar
 
@@ -108,11 +130,12 @@ Red and white: royal red `#A3122B`, deep red `#6E0B1E` / `#500B19`, soft white `
 
 ## 7. Pre-launch checklist
 
-- [ ] `SHEETS_URL` filled in and a test RSVP appears in the Sheet
-- [ ] `WHATSAPP_NUMBER` filled in and a test wish opens WhatsApp with the message
+- [ ] `SHEETS_URL` filled in, a test RSVP appears in the Sheet, and *Total people attending* (G1 / Summary tab) goes up
+- [ ] Firebase connected: `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` filled in, rules published, and a test wish appears on the page
+- [ ] The Google Cloud API key is restricted to the site address (see section 2)
 - [ ] `SITE_URL` set and `node set-url.mjs` run; link preview shows the new image when pasted in WhatsApp
 - [ ] Opening screen fades out, the video plays once and holds its last frame, music starts and the speaker button mutes/unmutes
 - [ ] Countdown is running (it stops at zero at 4:00 PM IST on 20 Dec 2026)
 - [ ] Get directions opens the correct venue (swap in the exact Google Maps link when available)
 - [ ] Add to calendar shows 20 Dec 2026, 4:00–8:00 PM
-- [ ] Music: `song.mp3` is the piano instrumental supplied for this site. To change it, replace the file and keep the same name (~128 kbps MP3 keeps it light)
+- [ ] Music: `song.mp3` is the "The Smile of an Angel" track supplied for this site. To change it, replace the file and keep the same name (~128 kbps MP3 keeps it light)

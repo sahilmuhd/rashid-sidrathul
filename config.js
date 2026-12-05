@@ -6,11 +6,14 @@
 window.SITE_CONFIG = {
   // Google Apps Script Web App URL (ends in /exec). Every RSVP becomes a new row in your Google Sheet.
   // Until this is filled in, the RSVP form shows a "not connected yet" message and never reports success.
-  SHEETS_URL: "",
+  SHEETS_URL: "https://script.google.com/macros/s/AKfycbyEUsOoJHr7G-6E6YSO56eYZ2wC1u87vcKsbZE2X-Oyc7V1EX4C3hRMpH_plDW1AM607g/exec",
 
-  // WhatsApp number that receives guests' wishes (country code + number, digits only, e.g. "919XXXXXXXXX").
-  // Until this is filled in, the wishes form shows a "not connected yet" message.
-  WHATSAPP_NUMBER: "",
+  // Guest wishes are stored in Firebase Firestore and shown on the website.
+  // Fill in both values from Firebase console > Project settings > Your apps (web app).
+  // Until they are filled in, the wishes form shows a "not connected yet" message.
+  FIREBASE_API_KEY: "AIzaSyBIKhmcWbeISfP6ebS5rm4BhsqXX4PN3SU",
+  FIREBASE_PROJECT_ID: "rashi-c9b4c",
+  WISHES_COLLECTION: "wishes",
 
   // Final deployment address (with https:// and a trailing slash). After editing, run:  node set-url.mjs
   // That rewrites the canonical / Open Graph / Twitter / structured-data URLs in index.html,
