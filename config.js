@@ -15,7 +15,7 @@ window.SITE_CONFIG = {
   // Final deployment address (with https:// and a trailing slash). After editing, run:  node set-url.mjs
   // That rewrites the canonical / Open Graph / Twitter / structured-data URLs in index.html,
   // which WhatsApp needs as absolute links to show the preview card.
-  SITE_URL: "https://YOUR-SITE-URL.example/",
+  SITE_URL: "https://rashid-sidrathul.vercel.app/",
 
   // Reception venue
   VENUE_NAME: "Tamarind by Coir Retreat",
