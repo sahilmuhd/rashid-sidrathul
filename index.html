@@ -109,6 +109,9 @@ a{color:inherit}
 .hero .stage::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease;background:linear-gradient(180deg,rgba(255,249,246,0) 0,rgba(255,249,246,0) 60%,rgba(255,249,246,.82) 82%,var(--mist) 100%)}
 .hero.done .stage::after{opacity:1}
 .hero .wrap{position:relative;z-index:2;width:100%}
+.vplay{position:absolute;z-index:3;top:74%;left:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:1px solid rgba(197,160,100,.85);background:rgba(255,255,255,.88);color:var(--red);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px rgba(110,11,30,.28)}
+.vplay svg{width:30px;height:30px;fill:currentColor;margin-left:4px}
+.hero.buffering .stage::before{content:"";position:absolute;z-index:2;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(163,18,43,.25);border-top-color:var(--red);animation:spin .9s linear infinite}
 .js .hero .wrap{opacity:0;transform:translateY(14px);transition:opacity 1.8s ease .3s,transform 1.8s ease .3s;pointer-events:none}
 .js .hero.done .wrap{opacity:1;transform:none;pointer-events:auto}
 .hero .title{font-family:var(--label);font-size:9.5px;letter-spacing:.4em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;padding-left:.4em}
@@ -336,6 +339,7 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
     <video id="hero-video" src="hero-clouds.mp4" poster="hero-first.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
     <img class="poster" src="hero-poster.jpg" alt="" aria-hidden="true" decoding="async">
   </div>
+  <button class="vplay" id="vplay" type="button" hidden aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
   <div class="wrap">
     <p class="title">The wedding reception of</p>
     <h1><span>Muhammed Rashid</span><span>&amp; Sidrathul Munthaha</span></h1>
@@ -600,20 +604,46 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
   if(tick()) timer = setInterval(tick, 1000);
 
   /* ---------- cover + hero video + music ---------- */
-  var gate = $("gate"), hero = $("top"), hv = $("hero-video"), sb = $("sound"), au = $("music"), want = false, heroDone = false, heroTimer = null;
+  var gate = $("gate"), hero = $("top"), hv = $("hero-video"), vp = $("vplay"), sb = $("sound"), au = $("music"), want = false, heroDone = false, started = false, watch = null;
   document.documentElement.style.overflow = "hidden";
+
+  // Slow connection, data-saver or low-memory phone: use the lighter file. Everyone else gets the full-quality video.
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var lite = !!((conn && (conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || ""))) || (navigator.deviceMemory && navigator.deviceMemory <= 2));
+  if(lite) hv.src = "hero-clouds-mobile.mp4";
 
   // The video plays once; its last frame stays on screen and is matched by hero-poster.jpg.
   // The hero typography fades in over that frame (HTML/CSS only, nothing is baked into the video).
   function finishHero(){
     if(heroDone) return; heroDone = true;
-    if(heroTimer){ clearTimeout(heroTimer); heroTimer = null; }
-    hero.classList.add("done");
+    if(watch){ clearInterval(watch); watch = null; }
+    vp.hidden = true; hero.classList.remove("buffering"); hero.classList.add("done");
   }
   hv.addEventListener("ended", finishHero);
-  hv.addEventListener("error", finishHero);
+  hv.addEventListener("error", finishHero);          // file missing or format unsupported: show the final frame and text
+  hv.addEventListener("waiting", function(){ if(started && !heroDone) hero.classList.add("buffering"); });
+  hv.addEventListener("playing", function(){ hero.classList.remove("buffering"); vp.hidden = true; });
   hv.loop = false;
   if(reduce){ hv.removeAttribute("preload"); hv.preload = "none"; finishHero(); }
+
+  function startVideo(){
+    if(reduce || heroDone) return;
+    started = true;
+    var p; try { p = hv.play(); } catch(e) { p = Promise.reject(e); }
+    // Autoplay blocked (some phones, Low Power Mode, in-app browsers): show a Play button instead of skipping the film
+    if(p && p.catch) p.catch(function(){ if(!heroDone){ hero.classList.remove("buffering"); vp.hidden = false; } });
+    // Watchdog: if playback makes no progress for 25 s (very slow network or a stuck decoder), show the final frame and text
+    var last = -1, still = 0;
+    if(watch) clearInterval(watch);
+    watch = setInterval(function(){
+      if(heroDone) return;
+      if(document.hidden || !vp.hidden){ still = 0; return; }       // tab in background, or waiting for the visitor to tap Play
+      var t = hv.currentTime;
+      if(t > last + 0.05){ last = t; still = 0; } else { still++; }
+      if(still >= 25) finishHero();
+    }, 1000);
+  }
+  vp.addEventListener("click", function(){ vp.hidden = true; startVideo(); });
 
   function setBtn(on){
     sb.setAttribute("aria-pressed", on ? "true" : "false");
@@ -633,13 +663,8 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-bottom-color:#b4453a
     document.documentElement.style.overflow = "";
     sb.hidden = false;
     setTimeout(function(){ gate.style.display = "none"; }, 950);
+    startVideo();                      // starts inside the tap, which phones require; music follows
     playSound();                       // only after the guest taps, never before
-    if(!reduce && !heroDone){
-      try { hv.currentTime = 0; } catch(e) {}
-      var v = hv.play();
-      if(v && v.catch) v.catch(finishHero);       // playback blocked: show the final frame and text instead
-      heroTimer = setTimeout(finishHero, ((isFinite(hv.duration) && hv.duration) ? hv.duration : 11) * 1000 + 4000);   // safety net
-    }
   });
   sb.addEventListener("click", function(){ if(au.paused){ playSound(); } else { stopSound(); } });
   document.addEventListener("visibilitychange", function(){

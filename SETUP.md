@@ -14,6 +14,7 @@ Reception: **Sunday, 20 December 2026, 4:00 PM – 8:00 PM IST**, Tamarind by Co
 | `apps-script.gs` | Google Apps Script that writes RSVPs into your Google Sheet and counts the people |
 | `firestore.rules` | Security rules for the Firebase wishes database (paste into the Firebase console) |
 | `hero-clouds.mp4` | Hero video (embrace clip + dancing clip, joined with a short dissolve, no audio) |
+| `hero-clouds-mobile.mp4` | Lighter copy of the video (1.4 MB), used automatically on slow connections, Data Saver, or low-memory phones |
 | `hero-poster.jpg` | The **exact final frame** of the video; held on screen after playback ends |
 | `hero-first.jpg` | First frame of the video (shown before playback starts) |
 | `gate-bg.jpg` | Opening cover still, taken from the dancing clip |
@@ -119,10 +120,20 @@ Until this is done the tags contain the placeholder `https://YOUR-SITE-URL.examp
 
 - After the guest taps **Open invitation**, the video plays once, muted and inline (works on iPhone and Android). It does not loop.
 - When it ends, the last frame stays on screen (`hero-poster.jpg` is that same frame, so there is no jump), and the names and date fade in over it as HTML text.
-- If playback is blocked, fails, or the visitor prefers reduced motion, the final frame and text are shown straight away.
 - On wide screens the vertical video keeps its portrait composition, centred with soft cloud-coloured sides.
+- **Slow connections:** if the phone reports a slow network (2G/3G), Data Saver, or low memory, the page loads `hero-clouds-mobile.mp4` (1.4 MB) instead of the 5.7 MB original. Everyone else gets the full-quality file.
+- **Buffering:** if the video has to wait for data, a small spinner shows over the first frame.
+- **If a phone blocks autoplay** (Low Power Mode, some in-app browsers): a round **Play** button appears over the first frame. Tapping it plays the video.
+- **If the video cannot play at all** (file missing, unsupported format) or makes no progress for 25 seconds, the final frame and the names are shown straight away. Visitors who prefer reduced motion also get the final frame and text immediately.
 - To replace the video later, keep the same file name, and regenerate `hero-poster.jpg` from its final frame, e.g.:
   `ffmpeg -sseof -0.1 -i hero-clouds.mp4 -frames:v 1 -update 1 -q:v 2 hero-poster.jpg`
+  (do the same for `hero-clouds-mobile.mp4`, e.g. `ffmpeg -i hero-clouds.mp4 -vf scale=540:960 -an -c:v libx264 -profile:v main -crf 26 -pix_fmt yuv420p -movflags +faststart hero-clouds-mobile.mp4`)
+
+### If the video does not play on some phones
+1. Open the site in Chrome (or Safari on iPhone) directly, not inside Instagram/Facebook/other in-app browsers, which restrict video.
+2. Turn off Low Power / Battery Saver mode, or tap the Play button that appears.
+3. Check that **both** `hero-clouds.mp4` and `hero-clouds-mobile.mp4` were uploaded to Vercel (the file list in the deployment should show them) and that you opened the latest deployment.
+4. Hard-refresh or use a private window (old copies of the site can be cached).
 
 ## 6. Theme
 
